@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0d">
+  <title>New Year Countdown</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      background: #080a0d;
+      color: #f7f7f5;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100svh;
+      margin: 0;
+      overflow: hidden;
+      background: #080a0d;
+    }
+
+    .scene {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      min-height: 100svh;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 30px clamp(22px, 4.2vw, 58px) 34px;
+      background-color: #05070a;
+      background-image:
+        linear-gradient(90deg, rgba(4, 6, 9, .42) 0%, rgba(4, 6, 9, .12) 52%, rgba(4, 6, 9, .05) 100%),
+        radial-gradient(ellipse 26% 38% at 64% 55%, rgba(255, 188, 132, .58), rgba(180, 88, 54, .32) 34%, transparent 100%),
+        radial-gradient(1px 1px at 12% 28%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 32% 72%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 58% 19%, #fff 98%, transparent),
+        radial-gradient(1.5px 1.5px at 77% 63%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 91% 35%, #fff 98%, transparent);
+      background-size: auto, auto, 137px 151px, 181px 193px, 223px 179px, 257px 211px, 199px 239px;
+    }
+
+    .scene::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      opacity: .38;
+      background-image:
+        radial-gradient(1px 1px at 12% 28%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 32% 72%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 58% 19%, #fff 98%, transparent),
+        radial-gradient(1.5px 1.5px at 77% 63%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 91% 35%, #fff 98%, transparent);
+      background-size: 137px 151px, 181px 193px, 223px 179px, 257px 211px, 199px 239px;
+      pointer-events: none;
+    }
+
+    .scene::after {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      content: "";
+      opacity: 0;
+      background: radial-gradient(circle at center, #fff 0 .25%, #b9f4ff .55%, #f6b775 1.1%, #5679ab 3%, rgba(3, 5, 9, .98) 9%, rgba(3, 5, 9, .96) 100%);
+      pointer-events: none;
+    }
+
+    .scene.new-year-transition {
+      transform-origin: center;
+      animation: universe-collapse 10s cubic-bezier(.55, 0, .35, 1) both;
+    }
+
+    .scene.new-year-transition::after {
+      animation: singularity-flash 10s ease-in-out both;
+    }
+
+    .scene.new-year-transition .year-mark {
+      animation: year-mark-pulse 10s ease-in-out both;
+    }
+
+    .energy-layer {
+      position: fixed;
+      z-index: 3;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .shockwave {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 22vmin;
+      aspect-ratio: 1;
+      border: 2px solid rgba(207, 244, 255, .94);
+      border-radius: 50%;
+      box-shadow: 0 0 18px #8fe9ff, inset 0 0 18px rgba(255, 191, 121, .7), 0 0 65px rgba(255, 166, 91, .65);
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(.015);
+      will-change: transform, opacity;
+    }
+
+    .scene.new-year-transition ~ .energy-layer .shockwave {
+      animation: shockwave 6.2s linear both;
+      animation-delay: var(--ring-delay);
+    }
+
+    .shatter-layer {
+      position: fixed;
+      z-index: 4;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .shard {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(255, 255, 255, .48);
+      background: linear-gradient(145deg, rgba(255, 255, 255, .98), var(--tint) 14%, rgba(30, 45, 64, .9) 52%, rgba(4, 6, 9, .99) 82%);
+      box-shadow: inset 0 0 45px var(--tint), 0 0 45px var(--tint);
+      clip-path: polygon(0 0, 0 0, 0 0);
+      opacity: 0;
+      transform-origin: center;
+      will-change: transform, opacity;
+    }
+
+    .scene.new-year-transition ~ .shatter-layer .shard {
+      animation: shatter 9.5s linear both;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes universe-collapse {
+      0%, 8% { transform: scale(1); opacity: 1; filter: brightness(1) saturate(1); }
+      18% { transform: scale(1.025) rotate(.25deg); opacity: 1; filter: brightness(1.25) saturate(1.3); }
+      30% { transform: scale(1.09) rotate(-.7deg); opacity: 1; filter: brightness(1.5) saturate(1.6); }
+      45% { transform: scale(.24) rotate(2deg); opacity: .92; filter: brightness(2.2) saturate(1.8); }
+      51% { transform: scale(.008) rotate(-3deg); opacity: .55; filter: brightness(9) saturate(1.2); }
+      59%, 67% { transform: scale(.004); opacity: 0; filter: brightness(12); }
+      76% { transform: scale(.015); opacity: .08; filter: brightness(6); }
+      84% { transform: scale(.82); opacity: .72; filter: brightness(2.4) saturate(1.7); }
+      93% { transform: scale(1.045); opacity: 1; filter: brightness(1.45) saturate(1.3); }
+      100% { transform: scale(1); opacity: 1; filter: brightness(1) saturate(1); }
+    }
+
+    @keyframes singularity-flash {
+      0%, 38% { opacity: 0; }
+      47%, 55% { opacity: 1; }
+      62% { opacity: .48; }
+      72% { opacity: 0; }
+      81% { opacity: .32; }
+      88% { opacity: 0; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes year-mark-pulse {
+      0%, 8% { opacity: .2; transform: scale(1); filter: brightness(1); }
+      30% { opacity: .78; transform: scale(1.08); filter: brightness(2.2); }
+      45% { opacity: 1; transform: scale(.22) rotate(3deg); filter: brightness(4); }
+      51%, 67% { opacity: 0; transform: scale(.01); filter: brightness(10); }
+      84% { opacity: .9; transform: scale(1.08); filter: brightness(3); }
+      100% { opacity: .2; transform: scale(1); filter: brightness(1); }
+    }
+
+    @keyframes shockwave {
+      0%, 8% { opacity: 0; transform: translate(-50%, -50%) scale(.015); }
+      16% { opacity: .96; transform: translate(-50%, -50%) scale(.3); }
+      50% { opacity: .72; transform: translate(-50%, -50%) scale(1.7); }
+      78% { opacity: .48; }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(5.2); }
+    }
+
+    @keyframes shatter {
+      0%, 43% { opacity: 0; transform: scale(1); filter: brightness(1); }
+      49% { opacity: .25; transform: scale(.008); filter: brightness(3); }
+      55% { opacity: 1; transform: scale(.018); filter: brightness(2.5); }
+      82% { opacity: .9; filter: brightness(2); }
+      92% { opacity: .62; filter: brightness(1.6); }
+      100% { opacity: 0; transform: translate3d(var(--travel-x), var(--travel-y), 0) rotate(var(--rotation)) scale(.24); filter: brightness(1.4); }
+    }
+
+    .planet {
+      position: absolute;
+      z-index: -1;
+      overflow: hidden;
+      border-radius: 50%;
+      background-color: #757675;
+      background-image:
+        radial-gradient(ellipse at 30% 34%, rgba(255, 255, 255, .38), transparent 36%),
+        url("https://images-assets.nasa.gov/image/PIA12746/PIA12746~orig.jpg");
+      background-position: center, 46% 50%;
+      background-size: cover, cover;
+      box-shadow: inset -42px -24px 78px rgba(0, 0, 0, .85), inset 10px 5px 24px rgba(255, 255, 255, .3), 0 0 70px rgba(224, 187, 160, .14);
+      pointer-events: none;
+    }
+
+    .planet::after {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      content: "";
+      background: linear-gradient(110deg, transparent 24%, rgba(0, 0, 0, .08) 43%, rgba(0, 0, 0, .84) 100%);
+    }
+
+    .planet--large {
+      top: 30%;
+      right: -33%;
+      width: min(64vw, 840px);
+      aspect-ratio: 1;
+      background-position: center, 50% 50%;
+    }
+
+    .planet--small {
+      top: 1%;
+      left: -5.2%;
+      width: clamp(150px, 23vw, 300px);
+      aspect-ratio: 1;
+      opacity: .72;
+      filter: grayscale(1) brightness(.68);
+      background-image:
+        radial-gradient(ellipse at 30% 34%, rgba(255, 255, 255, .25), transparent 36%),
+        url("https://images-assets.nasa.gov/image/PIA12746/PIA12746~orig.jpg");
+      box-shadow: inset -34px -18px 58px rgba(0, 0, 0, .88), inset 8px 5px 18px rgba(255, 255, 255, .2);
+    }
+
+    .brand {
+      position: absolute;
+      z-index: 2;
+      top: 30px;
+      right: clamp(22px, 4.2vw, 58px);
+      padding: 5px 2px;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, .9);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      letter-spacing: .12em;
+    }
+
+    .brand:hover { color: #fff; text-shadow: 0 0 14px rgba(185, 244, 255, .75); }
+    .brand:focus-visible { outline: 2px solid #b9f4ff; outline-offset: 5px; }
+
+    .year-mark {
+      position: absolute;
+      z-index: 0;
+      right: clamp(20px, 5vw, 72px);
+      bottom: 7vh;
+      color: rgba(255, 255, 255, .22);
+      font-size: clamp(120px, 20vw, 280px);
+      font-weight: 700;
+      line-height: .8;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      text-shadow: 0 0 40px rgba(185, 244, 255, .18);
+    }
+
+    main {
+      z-index: 1;
+      display: flex;
+      flex: 1;
+      align-items: center;
+    }
+
+    .countdown {
+      width: min(670px, 76vw);
+    }
+
+    .eyebrow {
+      margin: 0 0 12px 2px;
+      color: rgba(255, 255, 255, .68);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .target-year {
+      margin: 10px 0 24px;
+      color: rgba(255, 255, 255, .72);
+      font-size: 14px;
+    }
+
+    .units {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 2vw, 20px);
+    }
+
+    .unit { min-width: 0; text-align: center; }
+
+    .value {
+      display: grid;
+      min-height: clamp(108px, 15vw, 160px);
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .08);
+      background: rgba(14, 16, 19, .78);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
+      font-size: clamp(38px, 7.4vw, 78px);
+      font-weight: 600;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unit-label {
+      display: block;
+      margin-top: 14px;
+      color: rgba(255, 255, 255, .94);
+      font-size: clamp(9px, 1.2vw, 12px);
+      font-weight: 700;
+    }
+
+    @media (min-width: 1100px) {
+      .countdown { width: min(670px, 64vw); }
+    }
+
+    @media (max-width: 640px) {
+      .scene { padding: 22px 16px 24px; }
+      .brand { top: 22px; right: 16px; font-size: 11px; }
+      .year-mark { right: 16px; bottom: 5vh; font-size: clamp(96px, 27vw, 150px); }
+      .planet--large { top: 13%; right: -55%; width: 94vw; opacity: .8; }
+      .planet--small { display: none; }
+      .countdown { width: 100%; }
+      .eyebrow { margin-bottom: 10px; font-size: 8px; }
+      h1 { font-size: 24px; }
+      .target-year { margin: 8px 0 18px; font-size: 12px; }
+      .units { gap: 8px; }
+      .value { min-height: clamp(108px, 30vw, 136px); font-size: clamp(36px, 10vw, 44px); }
+      .unit-label { margin-top: 12px; font-size: 9px; }
+    }
+
+    @media (max-width: 360px) {
+      .value { font-size: 34px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scene.new-year-transition,
+      .scene.new-year-transition::after,
+      .scene.new-year-transition .year-mark,
+      .scene.new-year-transition ~ .energy-layer .shockwave,
+      .scene.new-year-transition ~ .shatter-layer .shard { animation: none; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .countdown { animation: arrive .8s cubic-bezier(.2, .75, .25, 1) both; }
+      @keyframes arrive {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="planet planet--small" aria-hidden="true"></div>
+    <div class="planet planet--large" aria-hidden="true"></div>
+    <span class="year-mark" aria-hidden="true"><span id="current-year"></span></span>
+    <button class="brand" type="button" title="Replay the New Year transition">Glichteck</button>
+
+    <main>
+      <section class="countdown" aria-labelledby="countdown-title">
+        <p class="eyebrow">Every year, together</p>
+        <h1 id="countdown-title">New Year Countdown</h1>
+        <p class="target-year">Counting down to January 1, <span id="target-year"></span></p>
+        <div class="units" aria-label="Time remaining" aria-live="off">
+          <div class="unit"><output class="value" id="days">000</output><span class="unit-label">Days</span></div>
+          <div class="unit"><output class="value" id="hours">00</output><span class="unit-label">Hours</span></div>
+          <div class="unit"><output class="value" id="minutes">00</output><span class="unit-label">Minutes</span></div>
+          <div class="unit"><output class="value" id="seconds">00</output><span class="unit-label">Seconds</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="energy-layer" aria-hidden="true">
+    <span class="shockwave" style="--ring-delay: 3.8s"></span>
+    <span class="shockwave" style="--ring-delay: 4.15s"></span>
+  </div>
+  <div class="shatter-layer" aria-hidden="true"></div>
+
+  <script>
+    const targetYearOutput = document.querySelector("#target-year");
+    const currentYearOutput = document.querySelector("#current-year");
+    const daysOutput = document.querySelector("#days");
+    const hoursOutput = document.querySelector("#hours");
+    const minutesOutput = document.querySelector("#minutes");
+    const secondsOutput = document.querySelector("#seconds");
+    const scene = document.querySelector(".scene");
+    const shatterLayer = document.querySelector(".shatter-layer");
+    const brandButton = document.querySelector(".brand");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let transitionedYear = null;
+    let transitionTimeout;
+
+    function startTransition() {
+      if (reducedMotion.matches) return;
+
+      window.clearTimeout(transitionTimeout);
+      scene.classList.remove("new-year-transition");
+      void scene.offsetWidth;
+      scene.classList.add("new-year-transition");
+      transitionTimeout = window.setTimeout(() => {
+        scene.classList.remove("new-year-transition");
+        transitionTimeout = null;
+      }, 10000);
+    }
+
+    function createShards() {
+      const columns = 4;
+      const rows = 4;
+      const tints = ["#ffc17a", "#83e7ff", "#d8f7ff", "#f29b67"];
+
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          const left = column * 100 / columns;
+          const right = (column + 1) * 100 / columns;
+          const top = row * 100 / rows;
+          const bottom = (row + 1) * 100 / rows;
+          const triangles = (row + column) % 2 === 0
+            ? [[[left, top], [right, top], [right, bottom]], [[left, top], [right, bottom], [left, bottom]]]
+            : [[[left, top], [right, top], [left, bottom]], [[right, top], [right, bottom], [left, bottom]]];
+
+          for (let index = 0; index < triangles.length; index++) {
+            const points = triangles[index];
+            const shard = document.createElement("span");
+            const centerX = points.reduce((total, point) => total + point[0], 0) / points.length;
+            const centerY = points.reduce((total, point) => total + point[1], 0) / points.length;
+            const angle = Math.atan2(centerY - 50, centerX - 50);
+
+            shard.className = "shard";
+            shard.style.setProperty("--tint", tints[(row * columns + column + index) % tints.length]);
+            shard.style.clipPath = `polygon(${points.map(([x, y]) => `${x}% ${y}%`).join(", ")})`;
+            shard.style.setProperty("--travel-x", `${Math.cos(angle) * 75}vw`);
+            shard.style.setProperty("--travel-y", `${Math.sin(angle) * 75}vh`);
+            shard.style.setProperty("--rotation", `${Math.round((centerX - centerY) * 2)}deg`);
+            shard.style.setProperty("--delay", `${Math.round(Math.random() * 350)}ms`);
+            shatterLayer.append(shard);
+          }
+        }
+      }
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const nextNewYear = new Date(now.getFullYear() + 1, 0, 1);
+      let remainingSeconds = Math.max(0, Math.floor((nextNewYear - now) / 1000));
+
+      currentYearOutput.textContent = String(now.getFullYear());
+      targetYearOutput.textContent = String(nextNewYear.getFullYear());
+      if (remainingSeconds <= 12 && transitionedYear !== nextNewYear.getFullYear()) {
+        transitionedYear = nextNewYear.getFullYear();
+        startTransition();
+      }
+
+      daysOutput.textContent = String(Math.floor(remainingSeconds / 86400)).padStart(3, "0");
+      remainingSeconds %= 86400;
+      hoursOutput.textContent = String(Math.floor(remainingSeconds / 3600)).padStart(2, "0");
+      remainingSeconds %= 3600;
+      minutesOutput.textContent = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+      secondsOutput.textContent = String(remainingSeconds % 60).padStart(2, "0");
+    }
+
+    createShards();
+    brandButton.addEventListener("click", startTransition);
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
