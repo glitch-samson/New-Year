@@ -165,12 +165,21 @@
       100% { opacity: 0; transform: translate3d(var(--travel-x), var(--travel-y), 0) rotate(var(--rotation)) scale(.24); filter: brightness(1.4); }
     }
 
+    .moon-composition {
+      position: absolute;
+      z-index: -1;
+      top: 24%;
+      right: -40%;
+      width: min(88vw, 1000px);
+      aspect-ratio: 1;
+    }
+
     .sun-flare {
       position: absolute;
-      z-index: -2;
-      top: 5%;
-      left: 27%;
-      width: min(78vw, 900px);
+      z-index: 0;
+      top: -20%;
+      left: -27%;
+      width: 100%;
       height: auto;
       opacity: .82;
       mix-blend-mode: screen;
@@ -187,9 +196,10 @@
     }
 
     .planet--large {
-      top: 24%;
-      right: -40%;
-      width: min(88vw, 1000px);
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       transform: rotate(-90deg);
     }
 
@@ -299,12 +309,15 @@
       .countdown { width: min(670px, 64vw); }
     }
 
+    @media (min-width: 1280px) {
+      .moon-composition { right: -30%; }
+    }
+
     @media (max-width: 640px) {
       .scene { padding: 22px 16px 24px; }
       .brand { top: 22px; right: 16px; font-size: 11px; }
       .year-mark { right: 16px; bottom: 5vh; font-size: clamp(96px, 27vw, 150px); }
-      .sun-flare { top: 8%; left: 8%; width: 128vw; }
-      .planet--large { top: 18%; right: -48%; width: 124vw; }
+      .moon-composition { top: 18%; right: -48%; width: 124vw; }
       .planet--small { top: -7%; left: -18%; width: clamp(300px, 68vw, 420px); }
       .countdown { width: 100%; }
       .eyebrow { margin-bottom: 10px; font-size: 8px; }
@@ -338,9 +351,11 @@
 </head>
 <body>
   <div class="scene">
-    <img class="sun-flare" src="sun-flare.png" alt="" aria-hidden="true">
     <img class="planet planet--small" src="right-planet.png" alt="" aria-hidden="true">
-    <img class="planet planet--large" src="large-moon.png" alt="" aria-hidden="true">
+    <div class="moon-composition">
+      <img class="sun-flare" src="sun-flare.png" alt="" aria-hidden="true">
+      <img class="planet planet--large" src="large-moon.png" alt="" aria-hidden="true">
+    </div>
     <span class="year-mark" aria-hidden="true"><span id="current-year"></span></span>
     <button class="brand" type="button" title="Replay the New Year transition">Glichteck</button>
 
