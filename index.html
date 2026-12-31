@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080a0d">
   <title>New Year Countdown</title>
+  <link rel="icon" type="image/png" href="large-moon.png">
   <style>
     :root {
       color-scheme: dark;
@@ -61,7 +62,9 @@
     }
 
     .scene.new-year-transition .year-mark {
-      animation: year-mark-pulse 10s ease-in-out both;
+      z-index: 3;
+      animation: year-mark-pulse 10s cubic-bezier(.22, .61, .36, 1) both;
+      will-change: transform, opacity, filter;
     }
 
     .energy-layer {
@@ -140,12 +143,15 @@
     }
 
     @keyframes year-mark-pulse {
-      0%, 8% { opacity: .2; transform: scale(1); filter: brightness(1); }
-      30% { opacity: .78; transform: scale(1.08); filter: brightness(2.2); }
+      0%, 8% { opacity: .2; transform: translate(0, 0) scale(1); filter: brightness(1); }
+      30% { opacity: .78; transform: translate(0, 0) scale(1.08); filter: brightness(2.2); }
       45% { opacity: 1; transform: scale(.22) rotate(3deg); filter: brightness(4); }
       51%, 67% { opacity: 0; transform: scale(.01); filter: brightness(10); }
-      84% { opacity: .9; transform: scale(1.08); filter: brightness(3); }
-      100% { opacity: .2; transform: scale(1); filter: brightness(1); }
+      78% { opacity: 0; transform: translate(calc(50% + var(--year-right) - 50vw), calc(50% + var(--year-bottom) - 50vh)) scale(.08); filter: brightness(2); }
+      84% { opacity: .4; transform: translate(calc(50% + var(--year-right) - 50vw), calc(50% + var(--year-bottom) - 50vh)) scale(.82); filter: brightness(2.4); }
+      89% { opacity: 1; transform: translate(calc(50% + var(--year-right) - 50vw), calc(50% + var(--year-bottom) - 50vh)) scale(1.16); filter: brightness(3); }
+      92% { opacity: 1; transform: translate(calc(50% + var(--year-right) - 50vw), calc(50% + var(--year-bottom) - 50vh)) scale(1); filter: brightness(2); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1); filter: brightness(1.6); }
     }
 
     @keyframes shockwave {
@@ -220,7 +226,7 @@
       background: transparent;
       color: rgba(255, 255, 255, .9);
       cursor: pointer;
-      font-size: 13px;
+      font-size: 20px;
       font-weight: 700;
       font-family: inherit;
       letter-spacing: .12em;
@@ -232,8 +238,10 @@
     .year-mark {
       position: absolute;
       z-index: 0;
-      right: clamp(20px, 5vw, 72px);
-      bottom: 7vh;
+      --year-right: clamp(20px, 5vw, 72px);
+      --year-bottom: 7vh;
+      right: var(--year-right);
+      bottom: var(--year-bottom);
       color: rgba(255, 255, 255, .22);
       font-size: clamp(120px, 20vw, 280px);
       font-weight: 700;
@@ -315,8 +323,9 @@
 
     @media (max-width: 640px) {
       .scene { padding: 22px 16px 24px; }
-      .brand { top: 22px; right: 16px; font-size: 11px; }
-      .year-mark { right: 16px; bottom: 5vh; font-size: clamp(96px, 27vw, 150px); }
+      .brand { top: 22px; right: 16px; font-size: 16px; }
+      .year-mark { --year-right: 16px; --year-bottom: 5vh; }
+      .year-mark { font-size: clamp(96px, 27vw, 150px); }
       .moon-composition { top: 18%; right: -48%; width: 124vw; }
       .planet--small { top: -7%; left: -18%; width: clamp(300px, 68vw, 420px); }
       .countdown { width: 100%; }
@@ -391,6 +400,7 @@
     const brandButton = document.querySelector(".brand");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let transitionedYear = null;
+    let announcedYear = null;
     let transitionTimeout;
 
     function startTransition() {
@@ -446,12 +456,15 @@
       const nextNewYear = new Date(now.getFullYear() + 1, 0, 1);
       let remainingSeconds = Math.max(0, Math.floor((nextNewYear - now) / 1000));
 
-      currentYearOutput.textContent = String(now.getFullYear());
       targetYearOutput.textContent = String(nextNewYear.getFullYear());
       if (remainingSeconds <= 12 && transitionedYear !== nextNewYear.getFullYear()) {
         transitionedYear = nextNewYear.getFullYear();
         startTransition();
       }
+      if (transitionedYear === nextNewYear.getFullYear() && remainingSeconds <= 3 && !reducedMotion.matches) {
+        announcedYear = nextNewYear.getFullYear();
+      }
+      currentYearOutput.textContent = String(announcedYear > now.getFullYear() ? announcedYear : now.getFullYear());
 
       daysOutput.textContent = String(Math.floor(remainingSeconds / 86400)).padStart(3, "0");
       remainingSeconds %= 86400;
