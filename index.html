@@ -36,29 +36,9 @@
       background-color: #05070a;
       background-image:
         linear-gradient(90deg, rgba(4, 6, 9, .42) 0%, rgba(4, 6, 9, .12) 52%, rgba(4, 6, 9, .05) 100%),
-        radial-gradient(ellipse 26% 38% at 64% 55%, rgba(255, 188, 132, .58), rgba(180, 88, 54, .32) 34%, transparent 100%),
-        radial-gradient(1px 1px at 12% 28%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 32% 72%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 58% 19%, #fff 98%, transparent),
-        radial-gradient(1.5px 1.5px at 77% 63%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 91% 35%, #fff 98%, transparent);
-      background-size: auto, auto, 137px 151px, 181px 193px, 223px 179px, 257px 211px, 199px 239px;
-    }
-
-    .scene::before {
-      position: absolute;
-      z-index: -1;
-      inset: 0;
-      content: "";
-      opacity: .38;
-      background-image:
-        radial-gradient(1px 1px at 12% 28%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 32% 72%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 58% 19%, #fff 98%, transparent),
-        radial-gradient(1.5px 1.5px at 77% 63%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 91% 35%, #fff 98%, transparent);
-      background-size: 137px 151px, 181px 193px, 223px 179px, 257px 211px, 199px 239px;
-      pointer-events: none;
+        url("starfield-background.png");
+      background-position: center, center;
+      background-size: cover, cover;
     }
 
     .scene::after {
@@ -185,48 +165,37 @@
       100% { opacity: 0; transform: translate3d(var(--travel-x), var(--travel-y), 0) rotate(var(--rotation)) scale(.24); filter: brightness(1.4); }
     }
 
-    .planet {
+    .sun-flare {
       position: absolute;
-      z-index: -1;
-      overflow: hidden;
-      border-radius: 50%;
-      background-color: #757675;
-      background-image:
-        radial-gradient(ellipse at 30% 34%, rgba(255, 255, 255, .38), transparent 36%),
-        url("https://images-assets.nasa.gov/image/PIA12746/PIA12746~orig.jpg");
-      background-position: center, 46% 50%;
-      background-size: cover, cover;
-      box-shadow: inset -42px -24px 78px rgba(0, 0, 0, .85), inset 10px 5px 24px rgba(255, 255, 255, .3), 0 0 70px rgba(224, 187, 160, .14);
+      z-index: -2;
+      top: 5%;
+      left: 27%;
+      width: min(78vw, 900px);
+      height: auto;
+      opacity: .82;
+      mix-blend-mode: screen;
       pointer-events: none;
     }
 
-    .planet::after {
+    .planet {
       position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      content: "";
-      background: linear-gradient(110deg, transparent 24%, rgba(0, 0, 0, .08) 43%, rgba(0, 0, 0, .84) 100%);
+      z-index: -1;
+      display: block;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
     }
 
     .planet--large {
-      top: 30%;
-      right: -33%;
-      width: min(64vw, 840px);
-      aspect-ratio: 1;
-      background-position: center, 50% 50%;
+      top: 24%;
+      right: -40%;
+      width: min(88vw, 1000px);
     }
 
     .planet--small {
-      top: 1%;
-      left: -5.2%;
-      width: clamp(150px, 23vw, 300px);
-      aspect-ratio: 1;
-      opacity: .72;
-      filter: grayscale(1) brightness(.68);
-      background-image:
-        radial-gradient(ellipse at 30% 34%, rgba(255, 255, 255, .25), transparent 36%),
-        url("https://images-assets.nasa.gov/image/PIA12746/PIA12746~orig.jpg");
-      box-shadow: inset -34px -18px 58px rgba(0, 0, 0, .88), inset 8px 5px 18px rgba(255, 255, 255, .2);
+      top: -9%;
+      left: -10%;
+      width: clamp(320px, 45vw, 520px);
     }
 
     .brand {
@@ -332,8 +301,9 @@
       .scene { padding: 22px 16px 24px; }
       .brand { top: 22px; right: 16px; font-size: 11px; }
       .year-mark { right: 16px; bottom: 5vh; font-size: clamp(96px, 27vw, 150px); }
-      .planet--large { top: 13%; right: -55%; width: 94vw; opacity: .8; }
-      .planet--small { display: none; }
+      .sun-flare { top: 8%; left: 8%; width: 128vw; }
+      .planet--large { top: 18%; right: -48%; width: 124vw; }
+      .planet--small { top: -7%; left: -18%; width: clamp(300px, 68vw, 420px); }
       .countdown { width: 100%; }
       .eyebrow { margin-bottom: 10px; font-size: 8px; }
       h1 { font-size: 24px; }
@@ -366,8 +336,9 @@
 </head>
 <body>
   <div class="scene">
-    <div class="planet planet--small" aria-hidden="true"></div>
-    <div class="planet planet--large" aria-hidden="true"></div>
+    <img class="sun-flare" src="sun-flare.png" alt="" aria-hidden="true">
+    <img class="planet planet--small" src="right-planet.png" alt="" aria-hidden="true">
+    <img class="planet planet--large" src="large-moon.png" alt="" aria-hidden="true">
     <span class="year-mark" aria-hidden="true"><span id="current-year"></span></span>
     <button class="brand" type="button" title="Replay the New Year transition">Glichteck</button>
 
